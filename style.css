@@ -1,0 +1,641 @@
+/* ============================================================
+   AUDIO GRID TAP — Sunset Beach Edition
+   Unit 10 · The Ecosystem · Paragraph A
+   ============================================================ */
+
+:root {
+  /* Sky — top to horizon */
+  --sky-top:    #2A1B5C;   /* deep violet */
+  --sky-mid:    #5C2675;   /* royal purple */
+  --sky-low:    #9C2A75;   /* magenta */
+  --sky-horizon:#E85A70;   /* coral pink */
+
+  /* Sun / light */
+  --sun-core:   #FFF3A8;   /* creamy yellow */
+  --sun-mid:    #FFD946;   /* golden */
+  --sun-edge:   #FF7A2E;   /* orange */
+
+  /* Ocean */
+  --ocean-deep: #0F1D4A;
+  --ocean-mid:  #1E3A7A;
+  --ocean-shine:#FF8C42;   /* sun trail on water */
+
+  /* Sand */
+  --sand-wet:   #2E1E5C;   /* wet reflection */
+  --sand-glow:  #FFB366;   /* warm reflection trail */
+
+  /* Glass tiles */
+  --tile-bg:        rgba(255, 250, 245, .14);
+  --tile-bg-hover:  rgba(255, 250, 245, .26);
+  --tile-border:    rgba(255, 220, 180, .35);
+  --tile-border-hover: rgba(255, 220, 180, .75);
+  --tile-text:      #FFF5E6;
+
+  /* Accents */
+  --ok:   #A6F0C2;
+  --bad:  #FF7A9C;
+  --gold: #FFD946;
+  --cream:#FFF5E6;
+
+  --shadow:     0 18px 48px rgba(12, 8, 30, .5);
+  --shadow-sm:  0 6px 16px rgba(12, 8, 30, .35);
+  --glow-warm:  0 0 40px rgba(255, 150, 80, .55);
+  --glow-gold:  0 0 28px rgba(255, 217, 70, .6);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; width: 100%; }
+body {
+  font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+  color: var(--cream);
+  background: #120829;
+  overflow: hidden;
+  user-select: none; -webkit-user-select: none;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ==============================================================
+   SUNSET BACKDROP
+   ============================================================== */
+
+/* 1. Sky gradient — deep violet to coral pink */
+.sky-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg,
+    #1E0D3F  0%,
+    #3A1560  14%,
+    #5C2675  28%,
+    #8A276F  42%,
+    #C82A6A  55%,
+    #E85A70  63%,
+    #FF8C5A  68%,
+    #FF6B35  72%,
+    /* ocean begins */
+    #5D2267  74%,
+    #331547  80%,
+    #1A0D2E  100%);
+  pointer-events: none;
+}
+
+/* 2. Drifting clouds — painterly streaks in pink/purple */
+.cloud-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 460px 40px at 20% 14%, rgba(200,80,140,.35) 0%, transparent 70%),
+    radial-gradient(ellipse 620px 50px at 75% 18%, rgba(255,120,140,.32) 0%, transparent 70%),
+    radial-gradient(ellipse 520px 35px at 45% 24%, rgba(255,140,90,.28) 0%, transparent 70%),
+    radial-gradient(ellipse 380px 25px at 85%  9%, rgba(160,60,120,.4)  0%, transparent 70%),
+    radial-gradient(ellipse 640px 45px at 30% 30%, rgba(255,90,120,.28) 0%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: cloudDrift 55s linear infinite;
+}
+@keyframes cloudDrift {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-80px); }
+}
+
+/* 3. Sun — glowing ball on horizon */
+.sun-wrap {
+  position: fixed;
+  left: 50%;
+  top: 66%;
+  transform: translate(-50%, -50%);
+  width: 260px; height: 260px;
+  z-index: 3;
+  pointer-events: none;
+  animation: sunBreathe 6s ease-in-out infinite;
+}
+@keyframes sunBreathe {
+  0%,100% { transform: translate(-50%, -50%) scale(1); }
+  50%     { transform: translate(-50%, -51%) scale(1.03); }
+}
+.sun {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    #FFF8D4 0%,
+    #FFF3A8 20%,
+    #FFD946 45%,
+    #FF9838 75%,
+    rgba(255,120,60,.5) 100%);
+  box-shadow:
+    0 0 60px rgba(255, 240, 180, .9),
+    0 0 120px rgba(255, 170, 80, .7),
+    0 0 200px rgba(255, 120, 60, .55);
+  filter: blur(.4px);
+}
+.sun-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(255, 220, 140, .45) 0%,
+    rgba(255, 150, 80, .3) 30%,
+    rgba(200, 60, 90, .15) 55%,
+    transparent 75%);
+  animation: sunHaloPulse 4s ease-in-out infinite;
+}
+@keyframes sunHaloPulse {
+  0%,100% { transform: scale(1);   opacity: .9; }
+  50%     { transform: scale(1.12); opacity: 1; }
+}
+
+/* 4. Ocean — below the horizon */
+.ocean {
+  position: fixed;
+  left: 0; right: 0;
+  top: 66%;
+  bottom: 24%;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Sun reflection column on water */
+.sun-reflection {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 160px;
+  height: 100%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 60% 100% at 50% 0%,
+    rgba(255, 240, 160, .85) 0%,
+    rgba(255, 170, 80, .6) 18%,
+    rgba(255, 120, 80, .35) 40%,
+    rgba(200, 60, 90, .15) 70%,
+    transparent 100%);
+  mix-blend-mode: screen;
+  filter: blur(3px);
+  pointer-events: none;
+  animation: reflectionShimmer 3.5s ease-in-out infinite;
+}
+@keyframes reflectionShimmer {
+  0%,100% { opacity: .9;  transform: translateX(-50%) scaleY(1); }
+  50%     { opacity: 1;   transform: translateX(-50%) scaleY(1.04); }
+}
+
+/* 5. Wet sand — bottom strip with warm golden reflections */
+.wet-sand {
+  position: fixed;
+  left: 0; right: 0;
+  bottom: 0;
+  height: 24%;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg,
+      #321848 0%,
+      #4A2060 25%,
+      #3A1A55 55%,
+      #1E0D2F 100%);
+  overflow: hidden;
+}
+.sand-light {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 100%;
+  background: radial-gradient(ellipse 90% 100% at 50% 0%,
+    rgba(255, 220, 140, .55) 0%,
+    rgba(255, 170, 90, .35) 28%,
+    rgba(255, 110, 90, .18) 55%,
+    transparent 80%);
+  mix-blend-mode: screen;
+  filter: blur(6px);
+}
+.sand-trail {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 6% at 50% 20%, rgba(255,200,120,.6) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 5% at 48% 50%, rgba(255,170,90,.45) 0%, transparent 70%),
+    radial-gradient(ellipse 65% 5% at 52% 75%, rgba(255,140,80,.35) 0%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: sandShimmer 5s ease-in-out infinite alternate;
+}
+@keyframes sandShimmer {
+  0%   { opacity: .85; transform: translateY(0); }
+  100% { opacity: 1;   transform: translateY(-2px); }
+}
+
+/* ==============================================================
+   TITLE
+   ============================================================== */
+.title-bar {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 16px 20px 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+.title-unit {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--sun-mid);
+  letter-spacing: 1px;
+  text-shadow: 0 0 20px rgba(255,217,70,.5), 0 2px 0 rgba(0,0,0,.4);
+}
+.title-divider {
+  width: 24px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--sun-mid), transparent);
+  border-radius: 2px;
+}
+.title-topic {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--cream);
+  letter-spacing: 1px;
+  text-shadow: 0 2px 8px rgba(0,0,0,.5);
+}
+.title-sub {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255, 230, 200, .75);
+  font-weight: 600;
+  margin-top: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.title-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 200, 150, .55);
+}
+
+/* ==============================================================
+   HEADER — Found / Mistakes / Time pills
+   ============================================================== */
+.header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 16px 20px 10px;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 18px;
+  background: rgba(12, 8, 30, .5);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 220, 180, .25);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.08);
+  min-width: 96px;
+}
+.stat-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: rgba(255, 220, 180, .7);
+  text-transform: uppercase;
+}
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--sun-mid);
+  text-shadow: 0 0 14px rgba(255,217,70,.5);
+  margin-top: 2px;
+}
+
+/* Progress bar — glowing sunset trail */
+.progress-bar {
+  position: relative;
+  z-index: 10;
+  max-width: 820px;
+  height: 8px;
+  margin: 4px auto 14px;
+  background: rgba(12, 8, 30, .55);
+  border: 1px solid rgba(255, 220, 180, .2);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.35);
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #FF6B35 0%, #FFD946 50%, #FFF3A8 100%);
+  box-shadow: 0 0 18px rgba(255, 180, 80, .75);
+  transition: width .35s cubic-bezier(.2,.8,.25,1);
+  border-radius: 999px;
+}
+
+/* ==============================================================
+   PLAY BUTTON (glowing sun)
+   ============================================================== */
+.play-btn {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto;
+  padding: 11px 30px;
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #3A1560;
+  background: linear-gradient(145deg, #FFF3A8 0%, #FFD946 50%, #FF8C42 100%);
+  border: 2px solid #C96B2A;
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm), 0 0 30px rgba(255, 180, 90, .6);
+  transition: transform .1s, box-shadow .2s, filter .2s;
+}
+.play-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow), 0 0 46px rgba(255, 180, 90, .9);
+}
+.play-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+.play-btn:disabled {
+  filter: grayscale(.4) brightness(.7);
+  cursor: not-allowed;
+  opacity: .65;
+  box-shadow: var(--shadow-sm);
+}
+.play-btn .icon {
+  font-size: 16px;
+  color: #3A1560;
+}
+
+/* ==============================================================
+   WORD GRID — glass tiles with 3D depth
+   ============================================================== */
+.grid-container {
+  position: relative;
+  z-index: 10;
+  padding: 10px 20px 30px;
+  display: flex;
+  justify-content: center;
+  perspective: 1400px;
+}
+.word-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(120px, 1fr));
+  gap: 12px 14px;
+  max-width: 1080px;
+  width: 100%;
+  transform-style: preserve-3d;
+}
+.word-cell {
+  position: relative;
+  padding: 18px 14px;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--tile-text);
+  background: var(--tile-bg);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border: 1.5px solid var(--tile-border);
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow:
+    var(--shadow-sm),
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -2px 0 rgba(0,0,0,.2);
+  transform: rotateX(6deg) translateZ(0);
+  transition:
+    transform .25s cubic-bezier(.2,.8,.25,1),
+    background .2s,
+    border-color .2s,
+    box-shadow .25s,
+    color .2s;
+  will-change: transform;
+  text-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+.word-cell::before {
+  /* subtle glint overlay */
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255,255,255,.18), transparent);
+  border-radius: 16px 16px 60% 60% / 16px 16px 30% 30%;
+  pointer-events: none;
+}
+.word-cell:hover {
+  background: var(--tile-bg-hover);
+  border-color: var(--tile-border-hover);
+  transform: rotateX(3deg) translateY(-4px) translateZ(8px);
+  box-shadow:
+    0 24px 44px rgba(12, 8, 30, .55),
+    0 0 28px rgba(255, 180, 90, .4),
+    inset 0 1px 0 rgba(255,255,255,.3);
+  color: #FFF9E6;
+}
+.word-cell.correct {
+  animation: cellCorrect .65s cubic-bezier(.4,1.6,.5,1) forwards;
+  background: linear-gradient(145deg, rgba(255, 243, 168, .9) 0%, rgba(255, 180, 90, .85) 100%);
+  border-color: rgba(255, 217, 70, 1);
+  color: #3A1560;
+  box-shadow:
+    0 0 0 3px rgba(255, 217, 70, .5),
+    0 0 48px rgba(255, 217, 70, .85),
+    0 18px 40px rgba(12,8,30,.45);
+  text-shadow: none;
+}
+@keyframes cellCorrect {
+  0%   { transform: rotateX(6deg) scale(1); }
+  30%  { transform: rotateX(6deg) scale(1.15); }
+  100% { transform: rotateX(6deg) scale(.4);   opacity: 0; }
+}
+.word-cell.hidden {
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(.4);
+  opacity: 0;
+}
+.word-cell.wrong {
+  animation: cellWrong .5s ease-out;
+  border-color: rgba(255, 120, 150, 1);
+  box-shadow:
+    0 0 0 3px rgba(255, 120, 150, .45),
+    0 0 32px rgba(255, 120, 150, .6),
+    var(--shadow-sm);
+}
+@keyframes cellWrong {
+  0%,100% { transform: rotateX(6deg) translateX(0); }
+  20%     { transform: rotateX(6deg) translateX(-10px); }
+  40%     { transform: rotateX(6deg) translateX( 10px); }
+  60%     { transform: rotateX(6deg) translateX(-7px); }
+  80%     { transform: rotateX(6deg) translateX( 7px); }
+}
+
+/* ==============================================================
+   TOAST
+   ============================================================== */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  padding: 10px 22px;
+  background: rgba(12, 8, 30, .88);
+  border: 1.5px solid rgba(255, 220, 180, .45);
+  border-radius: 999px;
+  color: var(--cream);
+  font-weight: 600;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity .3s, transform .3s;
+  z-index: 80;
+  pointer-events: none;
+  box-shadow: var(--shadow);
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==============================================================
+   OVERLAYS (start / end)
+   ============================================================== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center,
+    rgba(30, 15, 80, .78) 0%,
+    rgba(12, 5, 30, .95) 100%);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s;
+}
+.overlay.active { opacity: 1; pointer-events: auto; }
+
+.overlay-card {
+  background: linear-gradient(160deg, rgba(60, 25, 85, .95) 0%, rgba(30, 12, 55, .97) 100%);
+  border: 2px solid rgba(255, 220, 180, .4);
+  border-radius: 24px;
+  padding: 36px 44px;
+  box-shadow: var(--shadow), 0 0 60px rgba(255, 180, 90, .4), inset 0 1px 0 rgba(255,255,255,.1);
+  text-align: center;
+  max-width: 480px;
+  position: relative;
+}
+.overlay-star {
+  font-size: 54px;
+  line-height: 1;
+  filter: drop-shadow(0 0 18px rgba(255, 217, 70, .9));
+  margin-bottom: 4px;
+  animation: starGlow 3s ease-in-out infinite;
+}
+@keyframes starGlow {
+  0%,100% { transform: scale(1)   rotate(0deg); filter: drop-shadow(0 0 18px rgba(255, 217, 70, .8)); }
+  50%     { transform: scale(1.08) rotate(8deg); filter: drop-shadow(0 0 30px rgba(255, 217, 70, 1)); }
+}
+.overlay-card h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 36px;
+  color: var(--sun-mid);
+  letter-spacing: 1px;
+  text-shadow: 0 0 20px rgba(255, 217, 70, .55);
+  margin: 2px 0 10px;
+}
+.overlay-card .subtitle {
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 240, 220, .9);
+  margin: 0 0 22px;
+}
+.overlay-card .subtitle b { color: var(--sun-mid); font-weight: 700; }
+.overlay-btn {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #3A1560;
+  background: linear-gradient(145deg, #FFF3A8 0%, #FFD946 40%, #FF8C42 100%);
+  border: 2px solid #C96B2A;
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  padding: 12px 38px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm), 0 0 26px rgba(255, 180, 90, .6);
+  transition: transform .1s, box-shadow .2s;
+}
+.overlay-btn:hover  { transform: translateY(-2px); box-shadow: var(--shadow), 0 0 40px rgba(255, 180, 90, .85); }
+.overlay-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+.stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin: 18px 0 20px;
+}
+.stat-block { display: flex; flex-direction: column; align-items: center; }
+.big-num {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 44px;
+  color: var(--sun-mid);
+  text-shadow: 0 0 18px rgba(255, 217, 70, .6);
+  line-height: 1;
+}
+.stat-desc {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 230, 200, .7);
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+/* ==============================================================
+   RESPONSIVE
+   ============================================================== */
+@media (max-width: 1100px) {
+  .word-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 720px) {
+  .word-grid { grid-template-columns: repeat(3, 1fr); }
+  .title-unit, .title-topic { font-size: 20px; }
+  .stat-value { font-size: 18px; }
+  .sun-wrap { width: 200px; height: 200px; }
+  .overlay-card { padding: 26px 24px; max-width: 360px; }
+  .overlay-card h2 { font-size: 28px; }
+  .word-cell { font-size: 13px; min-height: 60px; padding: 12px 10px; }
+}
+@media (max-width: 420px) {
+  .word-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .header { gap: 8px; }
+  .stat { min-width: 80px; padding: 6px 10px; }
+}
